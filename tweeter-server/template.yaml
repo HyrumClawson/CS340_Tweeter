@@ -313,7 +313,15 @@ Resources:
   #     Type: AWS::SQS::Queue
   #     Properties:
   #       QueueName: MyQueue
+  StatusQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 360
 
+  FeedUpdateQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 360
   #
   # Lambda Layer (reused by all Lambda functions)
   #
@@ -555,16 +563,35 @@ Resources:
   #
   # SQS Queues
   #
-
-  StatusQueue:
-    Type: AWS::SQS::Queue
+  ProcessFollowersFunction:
+    Type: AWS::Serverless::Function
     Properties:
-      VisibilityTimeout: 360
+      FunctionName: processFollowersFunction
+      Handler: lambda/status/ProcessFollowersLambda.handler
+      Timeout: 60
+      Policies: *commonPolicies
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt StatusQueue.Arn
+            BatchSize: 1
+            Enabled: true
 
-  FeedUpdateQueue:
-    Type: AWS::SQS::Queue
+  UpdateFeedsFunction:
+    Type: AWS::Serverless::Function
     Properties:
-      VisibilityTimeout: 360
+      FunctionName: updateFeedsFunction
+      Handler: lambda/status/UpdateFeedsLambda.handler
+      Timeout: 60
+      Policies: *commonPolicies
+      Events:
+        SQSTrigger:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt FeedUpdateQueue.Arn
+            BatchSize: 1
+            Enabled: true
 
   #
   # DynamoDB Tables
