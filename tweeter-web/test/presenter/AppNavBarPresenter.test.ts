@@ -63,9 +63,7 @@ describe("AppNavBarPresenter", () => {
     //   mockAppNavBarPresenterView.displayErrorMessage,
     // ).last();
     verify(
-      mockAppNavBarPresenterView.displayErrorMessage(
-        "Failed to log user out because of exception: an error occurred",
-      ),
+      mockAppNavBarPresenterView.displayErrorMessage("an error occurred"),
     ).once();
     // console.log(errorString);
     verify(mockAppNavBarPresenterView.deleteMessage(anything())).never();

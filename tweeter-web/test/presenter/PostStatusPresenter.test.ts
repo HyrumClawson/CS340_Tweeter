@@ -73,9 +73,7 @@ describe("PostStatusPresenter", () => {
     await postStatusPresenter.submitPost("post", authToken, currUser);
     verify(mockPostStatusPresenterView.deleteMessage("messageId123")).once();
     verify(
-      mockPostStatusPresenterView.displayErrorMessage(
-        "Failed to post the status because of exception: an error occurred",
-      ),
+      mockPostStatusPresenterView.displayErrorMessage("an error occurred"),
     ).once();
     verify(mockPostStatusPresenterView.setPost("")).never();
     verify(

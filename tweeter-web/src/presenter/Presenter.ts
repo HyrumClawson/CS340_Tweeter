@@ -16,6 +16,18 @@ export abstract class Presenter<V extends View> {
     return this._view;
   }
 
+  // protected async doFailureReportingOperation(
+  //   operation: () => Promise<void>,
+  //   operationDescription: string,
+  // ) {
+  //   try {
+  //     await operation();
+  //   } catch (error) {
+  //     this._view.displayErrorMessage(
+  //       `Failed to ${operationDescription} because of exception: ${(error as Error).message}`, //need to update for both
+  //     );
+  //   }
+  // }
   protected async doFailureReportingOperation(
     operation: () => Promise<void>,
     operationDescription: string,
@@ -23,8 +35,12 @@ export abstract class Presenter<V extends View> {
     try {
       await operation();
     } catch (error) {
+      console.error(`Failed to ${operationDescription}:`, error);
+
       this._view.displayErrorMessage(
-        `Failed to ${operationDescription} because of exception: ${(error as Error).message}`, //need to update for both
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred.",
       );
     }
   }
