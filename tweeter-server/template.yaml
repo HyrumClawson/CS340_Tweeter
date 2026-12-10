@@ -592,6 +592,8 @@ Resources:
             Queue: !GetAtt FeedUpdateQueue.Arn
             BatchSize: 1
             Enabled: true
+            ScalingConfig:
+              MaximumConcurrency: 5
 
   #
   # DynamoDB Tables
@@ -721,7 +723,7 @@ Resources:
           Projection:
             ProjectionType: KEYS_ONLY
           ProvisionedThroughput:
-            ReadCapacityUnits: 5
+            ReadCapacityUnits: 50
             WriteCapacityUnits: 5
 
   StatusesTable:
@@ -730,7 +732,7 @@ Resources:
       BillingMode: PROVISIONED
       ProvisionedThroughput:
         ReadCapacityUnits: 5
-        WriteCapacityUnits: 5
+        WriteCapacityUnits: 100
       AttributeDefinitions:
         - AttributeName: timelineKey
           AttributeType: S

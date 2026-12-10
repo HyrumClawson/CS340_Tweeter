@@ -18,16 +18,22 @@ export class FeedProcessingService {
       const [followerAliases, more] = await this.followDao.page(
         message.authorAlias,
         "followers",
-        25,
+        500,
         lastAlias,
       );
 
-      if (followerAliases.length > 0) {
-        await this.feedPublisher.publish({
-          followerAliases,
-          status: message.status,
-        });
+      const publications: Promise<void>[] = [];
+
+      for (let i = 0; i < followerAliases.length; i += 25) {
+        publications.push(
+          this.feedPublisher.publish({
+            followerAliases: followerAliases.slice(i, i + 25),
+            status: message.status,
+          }),
+        );
       }
+
+      await Promise.all(publications);
 
       lastAlias = followerAliases.at(-1);
       hasMore = more;
