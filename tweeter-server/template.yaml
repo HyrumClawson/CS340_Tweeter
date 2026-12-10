@@ -550,6 +550,19 @@ Resources:
   #           Properties:
   #             Queue: !GetAtt MyQueue.Arn
   #             Enabled: true
+  #
+  # SQS Queues
+  #
+
+  StatusQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 360
+
+  FeedUpdateQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 360
 
   #
   # DynamoDB Tables

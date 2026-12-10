@@ -59,9 +59,13 @@ const UserInfo = () => {
     navigate(`${getBaseUrl()}/${currentUser!.alias}`);
   };
 
+  // const getBaseUrl = (): string => {
+  //   const segments = location.pathname.split("/@");
+  //   return segments.length > 1 ? segments[0] : "/";
+  // };
   const getBaseUrl = (): string => {
-    const segments = location.pathname.split("/@");
-    return segments.length > 1 ? segments[0] : "/";
+    const [, tab] = location.pathname.split("/");
+    return `/${tab || "feed"}`;
   };
 
   const followDisplayedUser = async (
@@ -100,7 +104,7 @@ const UserInfo = () => {
                 <p id="returnToLoggedInUser">
                   Return to{" "}
                   <Link
-                    to={`./${currentUser.alias}`}
+                    to={`${getBaseUrl()}/${currentUser.alias}`} //to={`./${currentUser.alias}`}
                     onClick={switchToLoggedInUser}
                   >
                     logged in user
