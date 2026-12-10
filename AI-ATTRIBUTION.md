@@ -265,3 +265,63 @@
 - Tool: ChatGPT (Codex)
 - Task: Drafted the SAM configuration for `StatusesTable` and `STATUSES_TABLE`, and showed me how to switch the three status handlers to the configured `statusService`.
 - Review: I added the table and environment variable, updated the handlers, and deployed. I verified the deployed flow by creating a post, finding it in the author’s Story, and confirming that it appeared in a follower’s Feed.
+
+## 2026-12-10: Milestone 4B architecture and asynchronous status posting
+
+- Tool: ChatGPT (Codex)
+- Task: Helped plan the two-queue architecture and drafted the StatusMessage and FeedUpdateMessage types, MessagePublisher interface, and SQSMessagePublisher implementation. Helped refactor StatusService to save the author's story and publish a message rather than update every follower's feed during the original request.
+- Review: I added the files and went through how the responsibilities are divided between the original post status request and the background workers. I compiled the server and verified that a new status appeared in the author's story.
+
+## 2026-12-10: FeedProcessingService and SQS Lambda handlers
+
+- Tool: ChatGPT (Codex)
+- Task: Drafted FeedProcessingService, the process-followers and update-feeds Lambda handlers, and the corresponding dependency wiring in services.ts. Helped implement paginated follower retrieval, batches of 25 feed writes, and retry handling for unprocessed DynamoDB writes.
+- Review: I went through the implementation and checked how the first Lambda retrieves followers and publishes batches to the second queue, while the second Lambda handles writing the statuses to the followers' feeds. I tested the implementation and verified that a status appeared in a follower's feed.
+
+## 2026-12-10: SAM configuration and SQS deployment
+
+- Tool: ChatGPT (Codex)
+- Task: Drafted the SQS queue definitions, Lambda event-source mappings, environment variables, and worker configuration in template.yaml. Helped package the SQS SDK in the Lambda layer and troubleshoot SAM validation and deployment.
+- Review: I added the configuration, compiled the server, validated the YAML, and deployed the stack. I checked that the SQS event-source mapping was enabled and verified that both Lambda functions were being invoked through CloudWatch logs.
+
+## 2026-12-10: IAM deployment permissions
+
+- Tool: ChatGPT (Codex)
+- Task: Helped diagnose CloudFormation permission errors and drafted permissions for creating and managing the SQS queues and the two new Lambda execution roles. Helped update the existing IAM policies and work around the inline policy character limit.
+- Review: I reviewed and applied the IAM policy changes through the AWS console. I retried the deployment and confirmed that it succeeded.
+
+## 2026-12-10: Test data population and DynamoDB capacity
+
+- Tool: ChatGPT (Codex)
+- Task: Drafted a script to populate DynamoDB with a test author and 10,000 followers. Helped identify the deployed DynamoDB tables and provided commands for adjusting provisioned capacity for population and performance testing.
+- Review: I adjusted the capacity settings, ran the population script, and confirmed through the application that the test author had 10,000 followers.
+
+## 2026-12-10: Troubleshooting asynchronous status posting
+
+- Tool: ChatGPT (Codex)
+- Task: Helped investigate why a status appeared in the author's story but did not trigger the process-followers Lambda. Reviewed CloudWatch logs, SQS metrics, and event-source mappings. Identified a missing await on the SQS publishing operation and suggested a correction.
+- Review: I checked the queue and Lambda configurations, applied the correction, and redeployed. I verified that both background Lambdas were invoked and that the status appeared in a follower's feed.
+
+## 2026-12-10: Performance testing and optimization
+
+- Tool: ChatGPT (Codex)
+- Task: Helped optimize Lambda memory settings, interpret CloudWatch logs, measure browser request latency, and calculate feed distribution time. Provided a DynamoDB scan command to verify that the status had been distributed to all 10,000 followers.
+- Review: I conducted the performance tests myself using browser DevTools, CloudWatch, and the AWS CLI. Feed retrieval took 343.5 ms, and two warm post status requests took 671.1 ms and 504.9 ms. Some cold-start requests exceeded one second. The CloudWatch logs indicated that the feed distribution took approximately 12.4 seconds and involved 400 update-feeds Lambda invocations. I checked for errors and ran a DynamoDB scan that returned 10,000 matching feed records.
+
+## 2026-12-10: PostStatusIntegration.test.ts
+
+- Tool: ChatGPT (Codex)
+- Task: Drafted the post status integration test using Jest and ts-mockito. The test logs in as an existing user, posts a status through the presenter, verifies the success message, retrieves the user's story, and checks the posted status.
+- Review: I went through the test and checked how it uses a mocked view while interacting with the actual deployed backend. I ran the integration test and confirmed that it passed.
+
+## 2026-12-10: Existing Jest tests
+
+- Tool: ChatGPT (Codex)
+- Task: Helped interpret the results of running the entire Jest test suite. Identified older integration tests that depended on fake authentication tokens and fake data, as well as a presenter test that expected an outdated success message.
+- Review: I ran the entire test suite, identified the obsolete integration tests, skipped the tests that relied on fake data, and corrected the outdated success message assertion. I reran the tests and confirmed that the remaining tests passed.
+
+## 2026-12-10: AI attribution log
+
+- Tool: ChatGPT (Codex)
+- Task: Drafted attribution entries and proposed review statements documenting the AI assistance provided throughout Milestone 4B.
+- Review: I personally reviewed the attribution entries and checked that they accurately describe the assistance, implementation, and testing performed throughout this milestone.
