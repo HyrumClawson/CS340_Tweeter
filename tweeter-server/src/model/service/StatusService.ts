@@ -1,14 +1,16 @@
 import { StatusDto } from "tweeter-shared";
 import { Service } from "./Service";
 import { StatusDAO, Timeline } from "../dao/StatusDAO";
-import { FollowDAO } from "../dao/FollowDAO";
+//import { FollowDAO } from "../dao/FollowDAO";
+import { MessagePublisher } from "../messaging/MessagePublisher";
+import { StatusMessage } from "../messaging/StatusMessages";
 import { UserDAO } from "../dao/UserDAO";
 import { AuthorizationService } from "./AuthorizationService";
 
 export class StatusService implements Service {
   public constructor(
     private readonly statusDao: StatusDAO,
-    private readonly followDao: FollowDAO,
+    private readonly statusPublisher: MessagePublisher<StatusMessage>,
     private readonly userDao: UserDAO,
     private readonly authorizationService: AuthorizationService,
   ) {}
@@ -60,19 +62,23 @@ export class StatusService implements Service {
     let lastAlias: string | undefined;
     let hasMore: boolean;
     //go and update the feeds of all the users who follow the author of the status post
-    do {
-      const [followerAliases, more] = await this.followDao.page(
-        authorAlias,
-        "followers",
-        25,
-        lastAlias,
-      );
+    // do {
+    //   const [followerAliases, more] = await this.followDao.page(
+    //     authorAlias,
+    //     "followers",
+    //     25,
+    //     lastAlias,
+    //   );
 
-      await this.statusDao.save("feed", followerAliases, status);
+    //   await this.statusDao.save("feed", followerAliases, status);
 
-      lastAlias = followerAliases.at(-1);
-      hasMore = more;
-    } while (hasMore);
+    //   lastAlias = followerAliases.at(-1);
+    //   hasMore = more;
+    // } while (hasMore);
+    this.statusPublisher.publish({
+      authorAlias,
+      status,
+    });
   }
   private async loadMore(
     token: string,

@@ -13,6 +13,10 @@ import { DynamoFollowDAO } from "./storage/DynamoFollowDAO";
 import { StatusService } from "./model/service/StatusService";
 import { DynamoStatusDAO } from "./storage/DynamoStatusDAO";
 
+import { SQSClient } from "@aws-sdk/client-sqs";
+import { SQSMessagePublisher } from "./storage/SQSMessagePublisher";
+import { StatusMessage } from "./model/messaging/StatusMessages";
+
 function getRequiredEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
@@ -26,6 +30,13 @@ const dynamoClient = DynamoDBDocumentClient.from(
   new DynamoDBClient({ region }),
 );
 const s3Client = new S3Client({ region });
+
+const sqsClient = new SQSClient({ region });
+
+const statusPublisher = new SQSMessagePublisher<StatusMessage>(
+  sqsClient,
+  getRequiredEnv("STATUS_QUEUE_URL"),
+);
 
 const userDao = new DynamoUserDAO(dynamoClient, getRequiredEnv("USERS_TABLE"));
 const sessionDao = new DynamoSessionDAO(
@@ -67,7 +78,7 @@ const statusDao = new DynamoStatusDAO(
 );
 export const statusService = new StatusService(
   statusDao,
-  followDao,
+  statusPublisher,
   userDao,
   authorizationService,
 );
