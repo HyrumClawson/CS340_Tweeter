@@ -16,6 +16,8 @@ import { DynamoStatusDAO } from "./storage/DynamoStatusDAO";
 import { SQSClient } from "@aws-sdk/client-sqs";
 import { SQSMessagePublisher } from "./storage/SQSMessagePublisher";
 import { StatusMessage } from "./model/messaging/StatusMessages";
+import { FeedProcessingService } from "./model/service/FeedProcessingService";
+import { FeedUpdateMessage } from "./model/messaging/StatusMessages";
 
 function getRequiredEnv(name: string): string {
   const value = process.env[name];
@@ -32,10 +34,15 @@ const dynamoClient = DynamoDBDocumentClient.from(
 const s3Client = new S3Client({ region });
 
 const sqsClient = new SQSClient({ region });
-
+//SQS for user posting status
 const statusPublisher = new SQSMessagePublisher<StatusMessage>(
   sqsClient,
   getRequiredEnv("STATUS_QUEUE_URL"),
+);
+//SQS for updating feed of user's followers
+const feedPublisher = new SQSMessagePublisher<FeedUpdateMessage>(
+  sqsClient,
+  getRequiredEnv("FEED_UPDATE_QUEUE_URL"),
 );
 
 const userDao = new DynamoUserDAO(dynamoClient, getRequiredEnv("USERS_TABLE"));
@@ -81,4 +88,10 @@ export const statusService = new StatusService(
   statusPublisher,
   userDao,
   authorizationService,
+);
+
+export const feedProcessingService = new FeedProcessingService(
+  followDao,
+  statusDao,
+  feedPublisher,
 );
