@@ -75,7 +75,7 @@ export class StatusService implements Service {
     //   lastAlias = followerAliases.at(-1);
     //   hasMore = more;
     // } while (hasMore);
-    this.statusPublisher.publish({
+    await this.statusPublisher.publish({
       authorAlias,
       status,
     });

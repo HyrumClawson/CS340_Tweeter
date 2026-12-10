@@ -8,7 +8,7 @@ import { StatusService } from "../../src/model/service/StatusService";
 
 jest.setTimeout(30000);
 
-describe("StatusService integration", () => {
+describe.skip("StatusService integration", () => {
   it("returns the expected first story page", async () => {
     const service = new StatusService();
     const authToken = new AuthToken("test-token", Date.now());

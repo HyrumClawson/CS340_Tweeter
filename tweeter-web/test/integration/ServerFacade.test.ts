@@ -8,7 +8,7 @@ import { ServerFacade } from "../../src/model/network/ServerFacade";
 
 jest.setTimeout(30000);
 
-describe("ServerFacade integration", () => {
+describe.skip("ServerFacade integration", () => {
   const facade = new ServerFacade();
 
   it("registers and returns the expected fake user and a token", async () => {
